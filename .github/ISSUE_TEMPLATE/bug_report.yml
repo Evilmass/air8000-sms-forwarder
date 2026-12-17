@@ -1,0 +1,58 @@
+name: 问题反馈 (Bug Report)
+description: 报告设备端脚本缺陷、异常重启或协议兼容性问题
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        提交前请先阅读 `README.md` 的常见问题排查章节。
+        **重要提示**：切勿在 Issue 中粘贴未脱敏的 `scripts/config.lua` 或包含密码、Token、API Key、Webhook URL、手机号及短信验证码的串口日志。
+  - type: textarea
+    id: description
+    attributes:
+      label: 问题描述
+      description: 简明描述遇到的异常现象与预期行为
+    validations:
+      required: true
+  - type: input
+    id: hardware_firmware
+    attributes:
+      label: 硬件型号与 LuatOS 固件版本
+      placeholder: "例如：Air8000 / LuatOS-SoC_V20xx_Air8000"
+    validations:
+      required: true
+  - type: dropdown
+    id: run_mode
+    attributes:
+      label: 运行与网络模式
+      options:
+        - Standalone 独立直推 (WIFI_ONLY)
+        - Standalone 独立直推 (MOBILE_ONLY / WIFI_AND_4G)
+        - MQTT / MQTTS 联机模式 (WIFI_ONLY)
+        - MQTT / MQTTS 联机模式 (MOBILE_ONLY / WIFI_AND_4G)
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: 复现步骤
+      placeholder: |
+        1. 配置 ...
+        2. 触发 ...
+        3. 观察到 ...
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: 脱敏后的串口日志 / 测试输出
+      description: 请确认已删除或打码所有密码、command_token、Webhook、手机号、ICCID/IMSI 与短信正文
+      render: text
+  - type: checkboxes
+    id: privacy_check
+    attributes:
+      label: 提交前脱敏确认
+      options:
+        - label: 我已确认提交内容及日志中不包含真实密码、Token、Webhook、手机号、邮箱或短信验证码
+          required: true

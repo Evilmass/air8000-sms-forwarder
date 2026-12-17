@@ -1,0 +1,4 @@
+interface:
+  display_name: "Air8000 短信转发"
+  short_description: "按本仓库 LuatOS 风格构建与维护 Air8000 短信转发设备端 Lua 脚本"
+  default_prompt: "使用 $air8000-sms-forwarder 修改 Air8000 短信转发设备端 Lua 脚本，并遵守双卡单持、核心库引用和无胶水代码约束。"
