@@ -20,7 +20,7 @@ description: "构建或修改 Air8000/LuatOS 短信转发设备端 Lua 脚本。
 - **双卡单持**：Air8000 芯片两个 SIM 槽位物理存在，但同一时刻只有一张 SIM 激活（可收发短信/注册网络），另一张处于断电离线状态。因此必须通过 SIM 轮询 (`sim_poll_task`) 周期性切换来覆盖两张卡的短信；单卡场景停留在有卡槽位并等待热插拔。任何代码不得假设两张 SIM 可同时在线。
 - Lua 代码按 `ref/demo/netdrv/netdrv_wifi_multiple.lua`、`ref/demo/sms` 和 `ref/project/sms_call_forward` 的风格编写：文件头使用 `--[[ ... ]]` 块注释说明 `@module`、`@summary`、`@version`、`@date` 和 `@usage`；复杂流程前写中文分段注释；关键状态和错误路径必须有日志。
 - 复用 demo 的优先级高于手写新流程：短信参考 `ref/demo/sms`，MQTT 参考 `ref/demo/mqtt/mqtt/*`，网络参考 `ref/project/sms_call_forward/netdrv` 和 `ref/demo/netdrv/netdrv_wifi_multiple.lua`，SIM 切换参考 `ref/demo/mobile/sim_switch_test.lua`。
-- 设备端 MQTT 仅支持纯 MQTT/MQTTS：LuatOS `mqtt` 库不支持 MQTT over WebSocket。接入管理端 EMQX 时走 2883 公网直连或 Cloudflare Tunnel TCP 转发，不得实现或依赖 HTTP/WebSocket 类型的 MQTT 传输。
+- 设备端 MQTT 仅支持纯 MQTT/MQTTS：LuatOS `mqtt` 库不支持 MQTT over WebSocket。接入管理端 EMQX 时公网推荐走 8883 MQTTS，内网或隧道场景可走 2883 或 Cloudflare Tunnel TCP 转发，不得实现或依赖 HTTP/WebSocket 类型的 MQTT 传输。
 - 入口保持 `main.lua`，仓库配置模板为 `config.example.lua`（部署前复制为本地忽略的 `config.lua`），本地业务模块使用 `util_*` 命名，避免与 LuatOS 核心库同名。
 - `scripts` 业务代码不得写 `require "sms"`、`require "mobile"` 等核心库同名引用；短信发送直接使用全局 `sms.send(...)`，短信业务逻辑放在 `util_sms.lua`。
 - 不恢复 `sms_app.lua`、`netdrv_device.lua`、`mqtt_main.lua`、`mqtt_sender.lua`、`mqtt_receiver.lua`、`network_watchdog.lua` 等旧 demo 胶水入口；把必要 demo 逻辑吸收到当前职责模块内。

@@ -3,7 +3,7 @@
 Air8000 / Air8000s LuatOS 短信转发与远程控制设备端脚本。支持两种运行方式：
 
 - **Standalone 独立运行模式（无需管理端）**：保持 `MQTT.enabled = false`，启用 `NOTIFY.enabled = true` 并配置飞书、钉钉、企业微信、Telegram、Bark、Gotify、VoceChat 或 SMTP 任意渠道，即可将收到的短信直接推送到对应渠道，并通过白名单短信（`#status` / `#switch_sim` / `#send_sms`）远程控制设备。
-- **MQTT 联机管理模式**：开启 `MQTT.enabled = true`（公网建议启用 `MQTT.tls = true`），接入自建 EMQX/MQTT Broker 或独立维护的可选配套管理端（`sms-forwarder-manager`），上报短信、SIM 状态、设备状态与关键错误，并接收发信、切卡、临时优先收信、定时短信、定时重启等下行命令（完整 MQTT 契约见下文，可对接任意自定义后端）。
+- **MQTT 联机管理模式**：开启 `MQTT.enabled = true`（公网建议启用 `MQTT.tls = true`），接入自建 EMQX/MQTT Broker 或独立维护的配套管理端 [sms-forwarder-manager](https://github.com/Evilmass/sms-forwarder-manager)，上报短信、SIM 状态、设备状态与关键错误，并接收发信、切卡、临时优先收信、定时短信、定时重启等下行命令（完整 MQTT 契约见下文，可对接任意自定义后端）。
 
 命令去重、发送不确定状态、持久化容量、定时任务恢复与测试步骤见 [可靠性与联调说明](docs/reliability.md)，安全披露与部署清单见 [安全政策](SECURITY.md)。
 
@@ -135,7 +135,7 @@ Copy-Item scripts\config.example.lua scripts\config.lua
 - `MQTT.command_token` / `COMMAND_AUTH.token` 需要与管理端 `COMMAND_TOKEN` 保持一致。
 - 设备端 LuatOS `mqtt` 库只支持纯 MQTT/MQTTS（TCP），不支持 MQTT over WebSocket，不能走 Cloudflare 的 HTTP/WebSocket 类型入口。
 - 支持通过 `MQTT.tls = true` 开启 MQTTS 加密，并可选配置 `server_cert` / `client_cert` / `client_key`（证书文件路径或 PEM 内容）进行单向/双向证书校验（证书校验依赖 SNTP 时间同步）。**安全提示：公网接入强烈建议启用 MQTTS/TLS 或走 VPN/加密隧道，切勿直接暴露明文 MQTT 端口。**
-- 管理端 EMQX 提供两条接入路径：直连 `服务器地址:2883`（仅限内网/隧道，公网请改用 MQTTS 8883）与 Cloudflare Tunnel `mqtt.example.com:443`（TCP 转发，CF 不代 TLS 终结）；`MQTT.host`/`MQTT.port`/`MQTT.tls` 按所选路径填写。
+- 配套管理端 [sms-forwarder-manager](https://github.com/Evilmass/sms-forwarder-manager) 的 EMQX 默认对外开放 `8883` MQTTS（TLS）端口，明文 `2883` 默认仅绑定宿主机 `127.0.0.1`（供本机开发和 Cloudflare Tunnel TCP 转发使用，CF 不代 TLS 终结）；`MQTT.host`/`MQTT.port`/`MQTT.tls` 请按所选接入路径填写。
 - WiFi 只支持 2.4GHz；`WIFI_LIST` 为空或网络模式为 `MOBILE_ONLY` 时依赖 4G。
 - `set_poll_interval` 只修改当前运行状态，不写回 `config.lua`。
 - WiFi 凭据只从 fskv 的 `wifi_saved_list` 读取；旧 AP 配网键 `ap_config_wifi_list` 已废弃，升级后如设备未联网需重新写入该键或 `WIFI_LIST`。
